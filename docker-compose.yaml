@@ -207,6 +207,28 @@ services:
       - nortic-network
     restart: unless-stopped
 
+  ms-auth:
+    build:
+      context: ./Services/Microservice/ms-auth
+      dockerfile: Dockerfile
+    container_name: ms-auth
+    ports:
+      - "8089:8080"
+      - "9099:9090"
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT}
+      JWT_SECRET: ${JWT_SECRET}
+      EUREKA_URL: ${EUREKA_URL}
+      EUREKA_METRICS_PATH: ${EUREKA_METRICS_PATH}
+      OWNER_PERMISSIONS: ${OWNER_PERMISSIONS}
+      EMPLOYEE_PERMISSIONS: ${EMPLOYEE_PERMISSIONS}
+      EMPLOYEE_GRPC_HOST: ${EMPLOYEE_GRPC_HOST}
+      USER_GRPC_HOST: ${USER_GRPC_HOST}
+      ROLE_GRPC_HOST: ${ROLE_GRPC_HOST}
+    networks:
+      - nortic-network
+    restart: unless-stopped
+
   us-eureka:
     build:
       context: ./Services/Utility/us-eureka-server
