@@ -7,11 +7,19 @@ option java_package = "com.nortic.pos.ms.auth.grpc";
 option java_outer_classname = "AuthProto";
 
 import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
 
 message LoginRequest {
   string username = 1;
   string password = 2;
   string access_type = 3;
+}
+
+message EmployeeLoginRequest {
+  string username = 1;
+  string password = 2;
+  string access_type = 3;
+  string store_id = 4;
 }
 
 message TokenExchangeRequest {
@@ -40,5 +48,7 @@ message ErrorResponse {
 
 service AuthService {
   rpc Login(LoginRequest) returns (LoginResponse);
+  rpc LoginEmployee(EmployeeLoginRequest) returns (LoginResponse);
   rpc TokenExchange(TokenExchangeRequest) returns (LoginResponse);
+  rpc GenerateInternalToken(google.protobuf.Empty) returns (LoginResponse);
 }

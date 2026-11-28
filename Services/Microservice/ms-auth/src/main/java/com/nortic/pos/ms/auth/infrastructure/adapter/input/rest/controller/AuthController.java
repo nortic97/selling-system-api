@@ -43,7 +43,8 @@ public class AuthController implements AuthenticationApi {
     @Override
     public ResponseEntity<RestModelLoginResponseDTO> tokenExchange(UUID correlationId, String consumerId, RestModelTokenExchangeRequestDTO restModelTokenExchangeRequestDTO) {
         log.info("Token Exchange Controller Start...");
-        var tokenExchange = loginUseCase.tokenExchange(authRestMapper.toTokenExchange(restModelTokenExchangeRequestDTO));
+        var tokenExchange = loginUseCase.tokenExchange(
+                authRestMapper.toTokenExchange(restModelTokenExchangeRequestDTO));
         log.info("Token Exchange Controller Finalized...");
         return ResponseEntity.ok().body(authRestMapper.toLoginResponse(tokenExchange));
     }
