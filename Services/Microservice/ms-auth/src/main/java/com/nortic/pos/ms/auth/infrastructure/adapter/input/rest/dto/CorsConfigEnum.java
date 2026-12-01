@@ -12,7 +12,7 @@ import java.util.List;
 public enum CorsConfigEnum {
 
     ALLOWED_ORIGINS(List.of(
-            "localhost:4200")),
+            "http://localhost:4200")),
     ALLOWED_METHODS(List.of(
             Method.GET,
             Method.POST,
