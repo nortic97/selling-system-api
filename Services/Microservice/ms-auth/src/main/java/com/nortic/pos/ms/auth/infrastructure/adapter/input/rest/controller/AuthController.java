@@ -3,10 +3,7 @@ package com.nortic.pos.ms.auth.infrastructure.adapter.input.rest.controller;
 import com.nortic.pos.ms.auth.application.port.input.LoginUseCase;
 import com.nortic.pos.ms.auth.infrastructure.adapter.input.rest.mapper.AuthRestMapper;
 import com.nortic.pos.ms.auth.rest.gen.api.AuthenticationApi;
-import com.nortic.pos.ms.auth.rest.gen.model.RestModelEmployeeLoginRequestDTO;
-import com.nortic.pos.ms.auth.rest.gen.model.RestModelLoginRequestDTO;
-import com.nortic.pos.ms.auth.rest.gen.model.RestModelLoginResponseDTO;
-import com.nortic.pos.ms.auth.rest.gen.model.RestModelTokenExchangeRequestDTO;
+import com.nortic.pos.ms.auth.rest.gen.model.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -41,6 +38,16 @@ public class AuthController implements AuthenticationApi {
     }
 
     @Override
+    public ResponseEntity<RestModelUserResponseDTO> registerUser(UUID correlationId, String consumerId, RestModelRegisterUserRequestDTO restModelRegisterUserRequestDTO) {
+        log.info("Register User Controller Start...");
+        var registerRequest = authRestMapper.toRegisterRequest(restModelRegisterUserRequestDTO);
+        var user = loginUseCase.register(registerRequest);
+        var userResponse = authRestMapper.toUserResponseDTO(user);
+        log.info("Register User Controller Finalized...");
+        return ResponseEntity.status(201).body(userResponse);
+    }
+
+    @Override
     public ResponseEntity<RestModelLoginResponseDTO> tokenExchange(UUID correlationId, String consumerId, RestModelTokenExchangeRequestDTO restModelTokenExchangeRequestDTO) {
         log.info("Token Exchange Controller Start...");
         var tokenExchange = loginUseCase.tokenExchange(
@@ -48,6 +55,5 @@ public class AuthController implements AuthenticationApi {
         log.info("Token Exchange Controller Finalized...");
         return ResponseEntity.ok().body(authRestMapper.toLoginResponse(tokenExchange));
     }
-
 
 }

@@ -67,4 +67,15 @@ public class AuthGrpcController extends AuthServiceGrpc.AuthServiceImplBase {
         responseObserver.onCompleted();
         log.info("Generate Internal Token Grpc Controller Finalized");
     }
+
+    @Override
+    public void register(AuthProto.RegisterRequest request, StreamObserver<AuthProto.UserResponse> responseObserver) {
+        log.info("Register Grpc Controller");
+        var registerRequest = authGrpcMapper.toRegisterRequest(request);
+        var user = loginUseCase.register(registerRequest);
+        var userResponse = authGrpcMapper.toUserResponse(user);
+        responseObserver.onNext(userResponse);
+        responseObserver.onCompleted();
+        log.info("Register Grpc Controller Finalized");
+    }
 }

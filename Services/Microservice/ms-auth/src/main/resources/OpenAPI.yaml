@@ -3,8 +3,6 @@ info:
   title: Enterprise Selling System - Authentication Microservice (ms-auth)
   description: Microservicio encargado de la autenticación de usuarios y generación de tokens JWT.
   version: 0.0.1
-security:
-  - bearerAuth: [ ]
 servers:
   - url: "{protocol}://{server}:{port}"
     variables:
@@ -119,13 +117,43 @@ paths:
           $ref: '#/components/responses/400BadRequest'
         '500':
           $ref: '#/components/responses/500InternalServerError'
-components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
 
+  /api/v1/ms/auth/register:
+    post:
+      summary: Registrar nuevo usuario
+      description: Registra un nuevo usuario en el sistema sin requerir autenticación. Valida todos los campos obligatorios.
+      operationId: registerUser
+      tags:
+        - Authentication
+      security: [ ]
+      parameters:
+        - $ref: '#/components/parameters/CorrelationIdHeader'
+        - $ref: '#/components/parameters/ConsumerIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterUserRequestDTO'
+      responses:
+        '201':
+          description: Usuario registrado exitosamente. Retorna el usuario creado sin la contraseña.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponseDTO'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '409':
+          description: El username o email ya está en uso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDTO'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+
+components:
   parameters:
     CorrelationIdHeader:
       name: Correlation-Id
@@ -295,6 +323,68 @@ components:
           example: "f47ac10b-58cc-4372-a567-0e02b2c3d479"
           x-field-extra-annotation: "@NotNull"
 
+    RegisterUserRequestDTO:
+      type: object
+      required:
+        - firstName
+        - lastName
+        - documentType
+        - documentNumber
+        - username
+        - password
+        - email
+        - phone
+      properties:
+        firstName:
+          type: string
+          maxLength: 100
+          x-field-extra-annotation: "@NotBlank"
+        lastName:
+          type: string
+          maxLength: 100
+          x-field-extra-annotation: "@NotBlank"
+        documentType:
+          type: string
+          enum:
+            - CC
+            - TI
+            - DNI
+            - NIT
+            - PEP
+          x-field-extra-annotation: "@NotNull"
+        documentNumber:
+          type: string
+          maxLength: 100
+          x-field-extra-annotation: "@NotBlank"
+        username:
+          type: string
+          minLength: 4
+          maxLength: 100
+          x-field-extra-annotation: "@NotBlank"
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 255
+          x-field-extra-annotation: "@NotBlank"
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          x-field-extra-annotation: "@NotBlank"
+        phone:
+          type: string
+          maxLength: 20
+          x-field-extra-annotation: "@NotBlank"
+        address:
+          type: string
+          maxLength: 255
+        dateOfBirth:
+          type: string
+          format: date
+        photoUrl:
+          type: string
+
     # Response DTOs
     LoginResponseDTO:
       type: object
@@ -314,3 +404,68 @@ components:
         tokenType:
           $ref: '#/components/schemas/TokenTypeEnum'
           description: Tipo de token
+
+    UserResponseDTO:
+      type: object
+      required:
+        - id
+        - firstName
+        - lastName
+        - documentType
+        - documentNumber
+        - username
+        - email
+        - isActive
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+        lastName:
+          type: string
+        documentType:
+          type: string
+          enum:
+            - CC
+            - TI
+            - DNI
+            - NIT
+            - PEP
+        documentNumber:
+          type: string
+        username:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        address:
+          type: string
+          nullable: true
+        dateOfBirth:
+          type: string
+          format: date
+          nullable: true
+        photoUrl:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        deletedAt:
+          type: string
+          format: date-time
+          nullable: true

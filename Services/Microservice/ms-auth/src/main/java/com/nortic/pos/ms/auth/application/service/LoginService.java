@@ -7,7 +7,9 @@ import com.nortic.pos.ms.auth.application.port.output.TokenProvider;
 import com.nortic.pos.ms.auth.application.port.output.UserClient;
 import com.nortic.pos.ms.auth.domain.model.AuthResponse;
 import com.nortic.pos.ms.auth.domain.model.LoginCredentials;
+import com.nortic.pos.ms.auth.domain.model.RegisterRequest;
 import com.nortic.pos.ms.auth.domain.model.TokenExchange;
+import com.nortic.pos.ms.auth.domain.model.User;
 import com.nortic.pos.ms.auth.domain.model.enums.TokenTypeEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -67,5 +69,13 @@ public class LoginService implements LoginUseCase {
                 .refreshToken(refreshToken)
                 .tokenTypeEnum(TokenTypeEnum.BEARER)
                 .build();
+    }
+
+    @Override
+    public User register(RegisterRequest registerRequest) {
+        log.info("Register Service Start...");
+        var user = userClient.register(registerRequest);
+        log.info("Register Service Finalized...");
+        return user;
     }
 }
