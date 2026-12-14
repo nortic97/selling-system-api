@@ -43,7 +43,8 @@ public final class SecurityConstants {
             "Authorization",
             "Content-Type",
             "Correlation-Id",
-            "Consumer-Id"
+            "Consumer-Id",
+            "Owner-Id"
     );
 
     // Allowed Origins
